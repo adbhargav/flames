@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FLAMES Admin Dashboard</title>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #8e44ad, #ff7eb3);
+      color: white;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+
+    h1 {
+      margin-top: 30px;
+      font-size: 28px;
+      font-weight: 600;
+    }
+
+    table {
+      width: 90%;
+      margin: 30px auto;
+      border-collapse: collapse;
+      background: white;
+      color: #333;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 12px 15px;
+      border-bottom: 1px solid #ddd;
+    }
+
+    th {
+      background: #8e44ad;
+      color: white;
+    }
+
+    tr:hover {
+      background: #f2e6ff;
+    }
+
+    #logoutBtn {
+      margin-top: 20px;
+      background: #ff4757;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    #logoutBtn:hover {
+      background: #e84118;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>🔥 FLAMES Results Dashboard</h1>
+  <button id="logoutBtn">Logout</button>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Name 1</th>
+        <th>Name 2</th>
+        <th>Result</th>
+        <th>Timestamp</th>
+      </tr>
+    </thead>
+    <tbody id="dataTable">
+      <tr><td colspan="4">Loading data...</td></tr>
+    </tbody>
+  </table>
+
+  <script>
+    // ✅ Check admin session
+    if (sessionStorage.getItem("isAdmin") !== "true") {
+      alert("Access denied. Please log in as admin.");
+      window.location.href = "admin.html";
+    }
+
+    // 🔐 Logout
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      sessionStorage.removeItem("isAdmin");
+      window.location.href = "admin.html";
+    });
+
+    // 🔥 Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyCfyTH5XtpobDo3ihmZKVdRRk-yBnG65TQ",
+      authDomain: "flames-52fe5.firebaseapp.com",
+      projectId: "flames-52fe5",
+      storageBucket: "flames-52fe5.firebasestorage.app",
+      messagingSenderId: "104982073999",
+      appId: "1:104982073999:web:00f182c168dcbca93456fa",
+      measurementId: "G-59C4Y04ET7"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // 🔹 Fetch FLAMES results
+    const table = document.getElementById("dataTable");
+    table.innerHTML = "<tr><td colspan='4'>Fetching data...</td></tr>";
+
+    db.collection("flamesResults").orderBy("createdAt", "desc").onSnapshot(snapshot => {
+      if (snapshot.empty) {
+        table.innerHTML = "<tr><td colspan='4'>No data found</td></tr>";
+        return;
+      }
+
+      table.innerHTML = "";
+      snapshot.forEach(doc => {
+        const data = doc.data();
+        const time = data.createdAt ? new Date(data.createdAt.toDate()).toLocaleString() : "-";
+        table.innerHTML += `
+          <tr>
+            <td>${data.name1 || "-"}</td>
+            <td>${data.name2 || "-"}</td>
+            <td>${data.result || "-"}</td>
+            <td>${time}</td>
+          </tr>
+        `;
+      });
+    });
+  </script>
+</body>
+</html>
